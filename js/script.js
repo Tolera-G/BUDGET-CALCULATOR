@@ -1,3 +1,9 @@
+// ==========================================================
+// Budget Calculator
+// Reads income and expenses, then shows total spending,
+// the remaining balance and a budget status.
+// ==========================================================
+
 // 1. DOM ELEMENTS
 const incomeInput = document.getElementById("income");
 const rentInput = document.getElementById("rent");
@@ -10,7 +16,7 @@ const totalExpensesEl = document.getElementById("total-expenses");
 const remainingBalanceEl = document.getElementById("remaining-balance");
 const statusEl = document.getElementById("status");
 
-// 2. LOGIC FUNCTIONS
+// 2. LOGIC FUNCTIONS (maths only, no page access)
 function calculateTotal(rent, food, transport, other) {
   return rent + food + transport + other;
 }
@@ -29,17 +35,52 @@ function getStatus(balance) {
   }
 }
 
-// 3. HELPER FUNCTIONS
-function isInvalid(text) {
-  return text.trim() === "" || Number.isNaN(Number(text)) || Number(text) < 0;
+function getStatusClass(balance) {
+  if (balance > 0) {
+    return "within";
+  } else if (balance === 0) {
+    return "exact";
+  } else {
+    return "over";
+  }
 }
 
+// 3. HELPER FUNCTIONS (reading input and updating the page)
 function readAmount(inputElement) {
-  const text = inputElement.value;
-  if (isInvalid(text)) {
+  const text = inputElement.value.trim();
+
+  if (text === "") {
     return NaN;
   }
-  return Number(text);
+
+  const amount = Number(text);
+
+  if (!Number.isFinite(amount) || amount < 0) {
+    return NaN;
+  }
+
+  return amount;
+}
+
+function formatMoney(amount) {
+  return amount.toFixed(2);
+}
+
+function showError(message) {
+  messageEl.textContent = message;
+  totalExpensesEl.textContent = "-";
+  remainingBalanceEl.textContent = "-";
+  statusEl.textContent = "-";
+  statusEl.classList.remove("within", "exact", "over");
+}
+
+function showResults(totalExpenses, remainingBalance) {
+  messageEl.textContent = "";
+  totalExpensesEl.textContent = formatMoney(totalExpenses);
+  remainingBalanceEl.textContent = formatMoney(remainingBalance);
+  statusEl.textContent = getStatus(remainingBalance);
+  statusEl.classList.remove("within", "exact", "over");
+  statusEl.classList.add(getStatusClass(remainingBalance));
 }
 
 // 4. MAIN HANDLER
@@ -50,40 +91,22 @@ function handleCalculate() {
   const transport = readAmount(transportInput);
   const other = readAmount(otherInput);
 
-  if (
+  const hasInvalidInput =
     Number.isNaN(income) ||
     Number.isNaN(rent) ||
     Number.isNaN(food) ||
     Number.isNaN(transport) ||
-    Number.isNaN(other)
-  ) {
-    messageEl.textContent = "Please enter valid numbers in all fields.";
-    totalExpensesEl.textContent = "-";
-    remainingBalanceEl.textContent = "-";
-    statusEl.textContent = "-";
-    statusEl.classList.remove("within", "exact", "over");
+    Number.isNaN(other);
+
+  if (hasInvalidInput) {
+    showError("Please enter valid numbers in all fields.");
     return;
   }
 
-  messageEl.textContent = "";
-
   const totalExpenses = calculateTotal(rent, food, transport, other);
   const remainingBalance = calculateBalance(income, totalExpenses);
-  const statusText = getStatus(remainingBalance);
 
-  totalExpensesEl.textContent = totalExpenses;
-  remainingBalanceEl.textContent = remainingBalance;
-  statusEl.textContent = statusText;
-
-  statusEl.classList.remove("within", "exact", "over");
-
-  if (statusText === "Within budget") {
-    statusEl.classList.add("within");
-  } else if (statusText === "Budget fully used") {
-    statusEl.classList.add("exact");
-  } else {
-    statusEl.classList.add("over");
-  }
+  showResults(totalExpenses, remainingBalance);
 }
 
 // 5. EVENT LISTENER
