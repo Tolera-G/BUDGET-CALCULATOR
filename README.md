@@ -89,4 +89,4 @@ The calculation functions only take values and return results. They never touch 
 ## Author
 
 Built as Project 1 of a 30-day JavaScript learning journey.
-**<Your Name>**, [GitHub](https://github.com/<your-username>)
+**<Tolera G.>**, [GitHub](https://github.com/<tolera-g>)
