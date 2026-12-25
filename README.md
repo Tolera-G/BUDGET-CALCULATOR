@@ -4,7 +4,7 @@ A simple web app that takes a monthly income and a few expenses, then shows the 
 
 ![Budget Calculator screenshot](assets/screenshot.png)
 
-> **Live demo:** _add your GitHub Pages link here if you deploy it_
+> **Live demo:** [(https://tolera-g.github.io/BUDGET-CALCULATOR/)]
 
 ## Features
 
